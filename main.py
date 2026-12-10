@@ -64,9 +64,9 @@ def menu():
             print("Aceptada" if validar(tipo, valor) else "Rechazada")
         elif opcion == "2":
             cadena = input("Eventos (g, f, e, a, d): ").strip()
-            estado, traza, aceptada = simular(cadena)
+            estado, traza, _ = simular(cadena)
             print(formato_traza(traza))
-            print(f"Estado final: {estado} — {'Aceptada' if aceptada else 'Rechazada'}")
+            print(f"Estado final: {estado} — {clasificar(estado)}")
         elif opcion == "3":
             cadena = input("Cadena: ").strip()
             aceptada, pasos, arbol = derivar(cadena)
