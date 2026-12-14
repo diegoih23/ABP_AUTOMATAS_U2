@@ -1,9 +1,3 @@
-"""Auditoría estática de los archivos JFLAP disponibles.
-
-No ejecuta JFLAP. Solo compara la estructura XML guardada con los modelos
-implementados y reporta la diferencia de nombres de variables de la GLC.
-"""
-
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -20,6 +14,7 @@ NORMALIZACION_VARIABLES = {
 
 
 def auditar_afd():
+    # Compara el XML de JFLAP con la tabla implementada en Python.
     archivo = BASE / "Facturacion_Electronica_AFD.jff"
     root = ET.parse(archivo).getroot()
     estados = root.findall(".//automaton/state")
@@ -38,6 +33,7 @@ def auditar_afd():
 
 
 def auditar_gramatica():
+    # Extrae las producciones y las normaliza antes de compararlas.
     archivo = BASE / "factura_glc_fase5.jff"
     root = ET.parse(archivo).getroot()
     producciones = []
@@ -54,7 +50,7 @@ def auditar_gramatica():
 
 
 def _simbolos_jflap(cadena):
-    """Divide RHS de JFLAP sin confundir T1/T2/T3 con caracteres aislados."""
+    # Reconoce primero los nombres de variable de más de un carácter.
     simbolos = ("T1", "T2", "T3", "T", "U", "V")
     resultado = []
     posicion = 0

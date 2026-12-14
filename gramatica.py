@@ -1,9 +1,3 @@
-"""Motor de derivación para la GLC de la factura simplificada.
-
-La aceptación se realiza recorriendo las producciones, no mediante una ER.
-Las variables de contenido se representan como T, U y V.
-"""
-
 from dataclasses import dataclass
 
 
@@ -19,7 +13,7 @@ PRODUCCIONES = (
     "V → z",
 )
 
-
+# Nodo del árbol: símbolo y componentes derivados.
 @dataclass
 class Nodo:
     simbolo: str
@@ -32,13 +26,14 @@ class Nodo:
 
 
 def _consumir(cadena: str, posicion: int, terminal: str):
+    # Consume el terminal solo si aparece en la posición esperada.
     if cadena.startswith(terminal, posicion):
         return posicion + len(terminal)
     return None
 
 
 def _parsear(cadena: str):
-    """Recorre S, I, F, D, L, T, U y V en el orden de la gramática."""
+    # Sigue la estructura de la producción inicial S.
     posicion = 0
 
     def terminal(simbolo):
@@ -67,6 +62,7 @@ def _parsear(cadena: str):
     def lista_detalles():
         # L → iVj es la base. Luego se aplican cero o más veces
         # L → LiVj, construyendo el árbol asociativo por la izquierda.
+        # El caso base garantiza al menos un detalle.
         lista = Nodo("L", [terminal("i"), v(), terminal("j")])
         while cadena.startswith("izj", posicion):
             lista = Nodo("L", [lista, terminal("i"), v(), terminal("j")])
@@ -84,6 +80,7 @@ def _parsear(cadena: str):
 
 
 def _rendimiento(nodo: Nodo) -> str:
+    # Reconstruye la cadena leyendo las hojas del árbol.
     if not nodo.hijos:
         return nodo.simbolo
     return "".join(_rendimiento(hijo) for hijo in nodo.hijos)
@@ -94,7 +91,7 @@ def _forma(simbolos):
 
 
 def _derivacion(cantidad: int):
-    """Genera la derivación más a la izquierda según las producciones."""
+    # Expande la lista y después convierte cada V en z.
     pasos = [
         "S", "aIFDb", "acTdFDb", "acxdFDb",
         "acxdeUfDb", "acxdeyfDb", "acxdeyfgLhb",
@@ -114,7 +111,7 @@ def _derivacion(cantidad: int):
 
 
 def derivar(cadena: str):
-    """Devuelve (aceptada, derivación, árbol) para la cadena recibida."""
+    # Acepta solo si el árbol produce exactamente la entrada.
     if not isinstance(cadena, str) or not cadena:
         return False, ["S"], None
     try:
@@ -129,7 +126,6 @@ def derivar(cadena: str):
 
 
 def rendimiento(nodo: Nodo) -> str:
-    """Devuelve la cadena terminal producida por el árbol."""
     return _rendimiento(nodo)
 
 

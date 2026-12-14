@@ -1,10 +1,9 @@
-"""Ejecuta unittest y presenta el resumen por casos, no solo por métodos."""
-
 import subprocess
 import sys
 
 
 def main():
+    # Ejecuta unittest y luego muestra el consolidado de casos.
     proceso = subprocess.run(
         [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
         text=True,
